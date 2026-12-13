@@ -1,4 +1,5 @@
 name: Build Universal Scanner APK
+
 on:
   workflow_dispatch:
   push:
@@ -10,25 +11,31 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Extract fresh project ZIP
+
+      - name: Extract project ZIP
         run: |
-          unzip -q Universal_Scanner_Fresh_Project_v2.zip
+          unzip -q Universal_Scanner_Fresh_Project_v3.zip
           test -f universal_scanner/settings.gradle
           test -f universal_scanner/app/build.gradle
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Build debug APK
         working-directory: universal_scanner
         run: gradle --no-daemon assembleDebug
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Universal-Scanner-debug-apk
           path: universal_scanner/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
